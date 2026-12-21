@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fcibolt"
+dynamic = ["version"]
+description = "Next-hour lightning nowcasting from MTG FCI imagery, trained and verified against the MTG Lightning Imager"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Michael Stamatis" }]
+requires-python = ">=3.11"
+keywords = ["lightning", "nowcasting", "deep learning", "MTG", "FCI", "Lightning Imager", "EUMETSAT", "U-Net"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Atmospheric Science",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "fcicube>=0.1",
+  "numpy",
+  "pandas",
+  "pyarrow",
+  "scipy",
+  "scikit-learn",
+  "lightgbm",
+  "torch>=2.2",
+  "xarray",
+  "zarr>=3.1",
+  "h5netcdf",
+  "matplotlib",
+  "rasterio>=1.4",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+fcibolt = "fcibolt.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mixstam1821/fcibolt"
+
+[tool.hatch.version]
+path = "src/fcibolt/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fcibolt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Consolidated metadata:UserWarning", "ignore:Object at _fcicube:UserWarning"]

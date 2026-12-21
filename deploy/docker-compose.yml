@@ -1,0 +1,47 @@
+# fcibolt in production: FCI cube kept current, a forecast every 10 min, alerts, viewer, monitor.
+#
+#   cd deploy
+#   cp .env.example .env            # EUMETSAT keys, alert channels
+#   mkdir -p data work && cp -r /path/to/trained/work/runs work/   # the trained run (best.pt, calibration.json, ...)
+#   cp -r /path/to/trained/work/baselines work/                    # LightGBM etc. (for the ensemble)
+#   docker compose up -d
+#   open http://localhost:8080      (map)    http://localhost:8080/monitor.html   (monitor)
+#
+# Edit config/experiment.toml (area, sites) and config/cube.toml (the same area) first.
+
+x-common: &common
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - ./data:/data
+    - ./work:/work
+    - ./config:/config:ro
+
+services:
+  watcher:                     # FCI -> Zarr cube, every 10 min (fcicube)
+    <<: *common
+    build: ../../fcicube       # or: image: ghcr.io/mixstam1821/fcicube:latest
+    image: fcicube:latest
+    command: ["watch", "-c", "/config/cube.toml"]
+    stop_grace_period: 2m
+
+  live:                        # forecast every new scan, warnings, alerts, verification, monitor page
+    <<: *common
+    build: ..
+    image: fcibolt:latest
+    command: ["live", "-c", "/config/experiment.toml", "--run", "/work/runs/main"]
+    depends_on: [watcher]
+    stop_grace_period: 1m
+    healthcheck:               # unhealthy when no forecast for longer than ops.stale_minutes
+      test: ["CMD", "python", "-c", "import json,sys; s=json.load(open('/work/live_status.json')); sys.exit(s['state'] == 'stale')"]
+      interval: 2m
+      timeout: 10s
+      start_period: 30m
+      retries: 2
+
+  web:                         # map viewer + monitor page
+    <<: *common
+    image: fcibolt:latest
+    command: ["serve", "-c", "/config/experiment.toml", "--port", "8080"]
+    ports: ["8080:8080"]
+    depends_on: [live]

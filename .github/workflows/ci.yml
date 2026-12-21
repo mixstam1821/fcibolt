@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: CPU-only PyTorch (small download)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: fcicube (from PyPI, else from GitHub)
+        run: pip install "fcicube[all]" || pip install "fcicube[all] @ git+https://github.com/mixstam1821/fcicube"
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+
+  demo:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install "fcicube[all]" || pip install "fcicube[all] @ git+https://github.com/mixstam1821/fcicube"
+      - run: pip install -e .
+      - name: the whole pipeline on a small synthetic world
+        run: fcibolt demo demo --days 15 --epochs 3 --base 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-report
+          path: demo/work/runs/main/eval_test/

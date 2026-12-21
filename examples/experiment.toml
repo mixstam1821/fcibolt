@@ -1,0 +1,57 @@
+# fcibolt experiment: next-hour lightning from MTG FCI (inputs) and MTG LI (truth)
+# Paths may use ${ENV_VARS}. All times UTC.
+
+[data]
+cube = "data/greece.zarr"        # fcicube cube with the channels below (2 km group; vis_06/nir_16 from 1 km)
+flashes = "data/flashes"         # LI flashes, written by: fcibolt fetch-li
+work = "work"                    # labels, patches, runs, reports
+
+[target]
+lead_minutes = 60                # predict: any LI flash in (T, T+60 min], T = end of the FCI scan
+radius_px = 2                    # ... within 2 pixels (~6-8 km over Greece) of the pixel
+past_minutes = 30                # input: LI flashes in (T-30 min, T] (known at prediction time)
+min_confidence = 0.0             # LI flash_filter_confidence threshold (0 keeps all)
+initiation_radius_px = 8         # positives with no flash within 8 px in the past window = "new lightning"
+
+[features]
+bt = ["ir_38", "wv_63", "wv_73", "ir_87", "ir_105", "ir_123"]
+solar = ["vis_06", "nir_16"]     # daytime only; set [] for a day/night-uniform model
+frames = 4                       # scans at T, T-10, T-20, T-30 min
+past_lightning = true
+sun = true
+
+[split]                          # whole UTC days; >= buffer_days between periods of different splits
+train = [["2025-05-01", "2025-07-25"], ["2025-08-05", "2025-08-31"]]
+val   = [["2025-07-28", "2025-08-02"], ["2025-09-03", "2025-09-12"]]
+test  = [["2025-09-15", "2025-10-15"]]
+buffer_days = 1
+hours = [0, 24]
+
+[sample]
+patch = 128
+stride_minutes = 20
+neg_per_pos = 1.0
+max_patches = 200000
+seed = 0
+
+[model]
+base = 32
+depth = 4
+dropout = 0.1
+
+[train]
+epochs = 30
+batch = 16
+lr = 0.001
+weight_decay = 0.0001
+warmup_epochs = 1
+patience = 6
+augment = true
+workers = 2
+seed = 42
+device = "auto"
+
+[eval]
+stride_minutes = 10
+bootstrap = 1000
+margin_px = 8

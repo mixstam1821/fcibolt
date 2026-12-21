@@ -1,0 +1,13 @@
+# fcicube: the FCI cube the forecasts read (same area as the training cube)
+[cube]
+store = "/data/greece.zarr"
+bbox = [19.0, 34.0, 30.0, 42.0]
+channels = ["ir_38", "wv_63", "wv_73", "ir_87", "ir_105", "ir_123", "vis_06", "nir_16"]
+start = "2026-01-01T00:00:00Z"
+
+[watch]
+interval_minutes = 10
+latency_minutes = 15
+backfill_hours = 2
+max_per_run = 6
+workers = 8
