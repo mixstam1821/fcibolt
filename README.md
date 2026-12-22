@@ -110,6 +110,21 @@ Full report and numbers: [report](docs/real_results/test/report.md),
 The synthetic demo has its own results in [docs/demo_report.md](docs/demo_report.md). They only show
 that the pipeline works.
 
+## Run the live map with the trained U-Net
+
+No training needed. You need Linux, Python 3.11+, git, several GB of free disk per day of running,
+and free [EUMETSAT API keys](https://api.eumetsat.int/api-key/). The area is Greece (19-30 E, 34-42 N).
+
+```bash
+git clone https://github.com/mixstam1821/fcibolt
+cd fcibolt
+scripts/setup.sh       # once: installs everything and downloads the model
+scripts/run_live.sh    # every time
+```
+
+Open http://localhost:8080/index.html. It updates about every 10 minutes until you press Ctrl-C.
+Research use only, not an official warning.
+
 ## Real data
 
 You need a free EUMETSAT account. Then follow **[docs/GUIDE.md](docs/GUIDE.md)** step by step:

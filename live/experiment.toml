@@ -1,0 +1,84 @@
+# fcibolt experiment: next-hour lightning from MTG FCI (inputs) and MTG LI (truth)
+# Paths may use ${ENV_VARS}. All times UTC.
+
+[data]
+cube = "data/greece.zarr"        # fcicube cube with the channels below (2 km group; vis_06/nir_16 from 1 km)
+flashes = "data/flashes"         # LI flashes, written by: fcibolt fetch-li
+work = "work"                    # labels, patches, runs, reports
+
+[target]
+lead_minutes = 60                # predict: any LI flash in (T, T+60 min], T = end of the FCI scan
+radius_px = 2                    # ... within 2 pixels (~6-8 km over Greece) of the pixel
+past_minutes = 30                # input: LI flashes in (T-30 min, T] (known at prediction time)
+min_confidence = 0.0             # LI flash_filter_confidence threshold (0 keeps all)
+initiation_radius_px = 8         # positives with no flash within 8 px in the past window = "new lightning"
+
+[features]
+bt = ["ir_38", "wv_63", "wv_73", "ir_87", "ir_105", "ir_123"]
+solar = ["vis_06", "nir_16"]     # daytime only; set [] for a day/night-uniform model
+frames = 4                       # scans at T, T-10, T-20, T-30 min
+trends = [10, 30]                # + brightness-temperature changes over 10 and 30 min (cooling rates)
+past_lightning = true
+past_near_px = 8                 # + "a flash within 8 px in the past window"
+sun = true
+
+[split]                          # whole UTC days; >= buffer_days between periods of different splits
+train = [["2026-04-01", "2026-07-25"], ["2026-08-05", "2026-08-31"], ["2026-10-18", "2026-12-18"]]
+val   = [["2026-07-28", "2026-08-02"], ["2026-09-03", "2026-09-12"]]
+test  = [["2026-09-15", "2026-10-15"]]
+buffer_days = 1
+hours = [0, 24]
+
+[sample]
+patch = 128
+stride_minutes = 20
+neg_per_pos = 1.0
+max_pos_per_scene = 6
+max_patches = 200000
+seed = 0
+
+[model]
+base = 32
+depth = 4
+dropout = 0.1
+
+[train]
+epochs = 30
+batch = 16
+lr = 0.001
+weight_decay = 0.0001
+warmup_epochs = 1
+patience = 6
+augment = true
+workers = 2
+seed = 42
+device = "auto"
+
+[eval]
+stride_minutes = 10
+bootstrap = 1000
+margin_px = 8
+
+# ---------------------------------------------------------------- operations (fcibolt live / serve)
+[ops]
+interval_seconds = 60
+li_source = "datastore"          # or a folder that receives LI LFL files
+max_age_minutes = 60             # never forecast from scans older than this
+stale_minutes = 25               # viewer and monitor turn red after this
+verify_every_minutes = 60
+keep_frames = 144
+web_resolution = 0.02            # degrees
+polygon_threshold = 0            # 0: the model's calibrated threshold
+min_area_px = 4
+
+[alerts]
+clear_after = 3                  # all clear after 3 forecasts below the threshold
+observed_minutes = 10
+
+[[alerts.sites]]                 # change to your own places (inside 19-30 E, 34-42 N)
+name = "Thessaloniki port"
+lon = 22.93
+lat = 40.63
+radius_km = 15
+threshold = 0                    # 0: the model's threshold
+notify = ["log"]
