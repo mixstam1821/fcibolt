@@ -1,4 +1,4 @@
-# fcibolt ⚡
+<img src="assets/fcibolt.svg">
 
 **Next-hour lightning nowcasting from Meteosat Third Generation, trained on the satellite's own
 Lightning Imager, and verified the way operational forecasts are verified.**
@@ -65,40 +65,50 @@ cold cirrus that never flashes, random lightning and missing LI files. Then it r
 labels, patches, baselines, U-Net training, calibration, test evaluation, prediction and
 verification. The report is at `demo/work/runs/main/eval_test/report.md`.
 
-## Results on the synthetic demo
+## Results on real MTG data
 
-These are **synthetic** results. They prove that the chain works and that the evaluation is strict.
-They say nothing yet about real weather: your real-data test does. Test period: 6 days never seen
-in training, 393 full scenes, every 10 min, base rate 0.9 % of pixels. Reproduce it with
-`fcibolt demo demo` (30 days, 20 epochs). The full report is in [docs/demo_report.md](docs/demo_report.md).
+Test period: 8 days from 2026-09-16 to 2026-10-11, 1063 full scenes, every 10 min. Target: lightning
+within 2 px in the next 60 min. Base rate: 0.81 % of pixels. Probabilities were calibrated and
+thresholds chosen on the validation period, then applied unchanged. Brackets are 95 % intervals from
+resampling whole days.
 
 | model | Brier skill | AP | CSI | POD | FAR | POD **new** lightning |
 |---|---|---|---|---|---|---|
-| **U-Net + LightGBM** | **0.540** [0.491, 0.590] | **0.717** | **0.513** | 0.682 | 0.326 | 0.457 |
-| U-Net | 0.510 [0.473, 0.549] | 0.686 | 0.495 | 0.660 | 0.336 | **0.499** |
-| LightGBM | 0.508 [0.436, 0.574] | 0.674 | 0.494 | 0.643 | 0.320 | 0.341 |
-| persistence | 0.231 [0.152, 0.310] | 0.299 | 0.281 | 0.394 | 0.504 | 0.000 |
+| **U-Net** | **0.397** [0.333, 0.439] | **0.578** [0.503, 0.626] | **0.388** [0.337, 0.424] | **0.558** | **0.439** | **0.124** [0.063, 0.192] |
+| U-Net + LightGBM | 0.389 [0.327, 0.430] | 0.565 [0.490, 0.614] | 0.382 [0.332, 0.416] | 0.550 | 0.444 | 0.062 [0.024, 0.106] |
+| LightGBM | 0.329 [0.277, 0.373] | 0.490 [0.423, 0.544] | 0.333 [0.288, 0.367] | 0.505 | 0.506 | 0.005 [0.004, 0.006] |
+| persistence | 0.244 [0.188, 0.305] | 0.311 [0.242, 0.391] | 0.289 [0.243, 0.338] | 0.442 | 0.545 | 0.000 |
 
-The verdict against the best baseline (LightGBM), from a paired day-block bootstrap:
+Against the best baseline (LightGBM), from a paired day-block bootstrap:
 
-- the **U-Net alone** is *not distinguishable* overall (AP +0.012 [−0.037, +0.065]), but **better
-  at new lightning** (POD +0.157 [+0.116, +0.185]);
-- the **ensemble** is **better on every score**: AP +0.043 [+0.017, +0.073], BSS +0.032
-  [+0.011, +0.057], CSI +0.020 [+0.007, +0.033], new-lightning POD +0.116 [+0.101, +0.128].
+| model | AP | Brier skill | CSI | POD new lightning |
+|---|---|---|---|---|
+| U-Net | +0.088 [+0.060, +0.116] | +0.067 [+0.045, +0.089] | +0.055 [+0.035, +0.074] | +0.119 [+0.060, +0.187] |
+| U-Net + LightGBM | +0.076 [+0.058, +0.095] | +0.059 [+0.044, +0.074] | +0.049 [+0.035, +0.061] | +0.057 [+0.020, +0.100] |
 
-The report shows a tie as a tie. A first version of the U-Net, with raw frames only and fewer
-patches, lost to LightGBM on validation and on test, and the report said exactly that. Two standard
-fixes followed: explicit cooling rates as inputs, and more training scenes. They were confirmed on
-validation (U-Net CSI 0.459 → 0.547) before the test ran again. Strictly, that is a second look at
-the same test days. With real data, keep a fresh test season for the final claim
-([docs/VALIDATION.md](docs/VALIDATION.md), trap 6).
+Both beat LightGBM on these four scores. On this test period the U-Net alone scores higher than the
+ensemble on AP, Brier skill, CSI and new lightning; the difference between those two was not tested.
 
-![a new-lightning case: persistence sees nothing, the U-Net catches both new storms](docs/img/case_20260626_1820.png)
+**Limitations.** At the chosen threshold the U-Net detects only about 12 % of new-lightning pixels.
+Skill varies a lot between days (U-Net CSI about 0.20 to 0.46). The test covers 8 days of one
+autumn, so it says nothing about winter or other years.
 
-| | |
-|---|---|
-| ![precision-recall and performance diagram](docs/img/pr_performance.png) | ![reliability](docs/img/reliability.png) |
+![precision-recall and performance diagram](docs/real_results/test/pr_performance.png)
 
+![reliability diagram](docs/real_results/test/reliability.png)
+
+![CSI per test day](docs/real_results/test/daily.png)
+
+One scene, 2026-09-22 06:30 UTC. Cyan outlines show where lightning occurred in the next hour; the
+models find the main cells and miss many of the small, isolated ones.
+
+![forecasts for 2026-09-22 06:30 UTC](docs/real_results/test/case_20260922_0630.png)
+
+Full report and numbers: [report](docs/real_results/test/report.md),
+[metrics](docs/real_results/test/metrics.json).
+
+The synthetic demo has its own results in [docs/demo_report.md](docs/demo_report.md). They only show
+that the pipeline works.
 
 ## Real data
 
