@@ -149,7 +149,7 @@ class FeatureReader:
         if f.sun:
             parts.append(cos_sza(self.lon, self.lat, self.time(i) + timedelta(minutes=5)).astype("float32")[None])
         if f.past_lightning:
-            if self.labels is None or not self.labels.ok(i, need_past=True):
+            if self.labels is None or i >= self.labels.nslots or not self.labels.root["past_ok"][i]:
                 raise KeyError(f"slot {i}: no LI data for the past-lightning input")
             past = self.labels.past(i)
             parts.append(np.log1p(past.astype("float32"))[None])

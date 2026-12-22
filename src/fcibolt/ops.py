@@ -392,7 +392,7 @@ def live(cfg: Config, run_dir, once: bool = False, model: str = "auto", notifier
             store = FlashStore(cfg.data.flashes, (b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2))
             try:
                 if ops.li_source == "datastore":
-                    fetch(store, now_utc() - timedelta(minutes=40), now_utc(), progress=None)
+                    fetch(store, now_utc() - timedelta(hours=2), now_utc(), progress=None)
                 elif ops.li_source:
                     ingest_files([ops.li_source], store)
             except Exception as e:  # noqa: BLE001
