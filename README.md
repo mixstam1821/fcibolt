@@ -125,6 +125,8 @@ PORT=9799 scripts/run_live.sh    # every time
 Open http://localhost:9799/index.html. It updates about every 10 minutes until you press Ctrl-C.
 Research use only, not an official warning.
 
+![case1](assets/Screenshot_20261223_025253.png)
+
 
 ### With Docker
 
