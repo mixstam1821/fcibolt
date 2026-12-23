@@ -26,8 +26,8 @@ fi
   --start "$(python -c 'from datetime import *; print((datetime.now(timezone.utc)-timedelta(days=1)).strftime("%Y-%m-%dT00:00Z"))')" \
   --channels ir_38,wv_63,wv_73,ir_87,ir_105,ir_123,vis_06,nir_16
 
-echo "Getting the last 2 hours of data (a few minutes)..."
-fcicube ingest -s data/greece.zarr --start now-2h || echo "Some scans failed; continuing."
+echo "Getting the last 90 minutes of data (a few minutes)..."
+fcicube ingest -s data/greece.zarr --start now-90m || echo "Some scans failed; continuing."
 fcibolt live -c experiment.toml --model unet --once   # first forecast, creates the map page
 
 trap 'kill 0' EXIT
