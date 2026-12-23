@@ -125,6 +125,32 @@ scripts/run_live.sh    # every time
 Open http://localhost:8080/index.html. It updates about every 10 minutes until you press Ctrl-C.
 Research use only, not an official warning.
 
+
+### With Docker
+
+You need Docker with Compose, git and free EUMETSAT API keys. `fcicube` must be cloned next to `fcibolt`.
+
+```bash
+git clone https://github.com/mixstam1821/fcicube
+git clone https://github.com/mixstam1821/fcibolt
+cd fcibolt/deploy
+cp .env.example .env          # add your EUMETSAT key and secret
+mkdir -p data work
+curl -LO https://github.com/mixstam1821/fcibolt/releases/download/model-v1/fcibolt-model.zip
+unzip fcibolt-model.zip       # puts the U-Net in work/runs/main
+docker compose up -d --build
+```
+
+Open http://localhost:8080/index.html. The first forecast can take several minutes; until then you may see only a file list.
+
+```bash
+docker compose logs -f live   # follow the forecasts
+docker compose down           # stop everything
+```
+
+The containers run as user 1000 and must be able to write to `data` and `work`. Disk use grows while it runs. Sites and alerts are set in `deploy/config/experiment.toml`.
+
+
 ## Real data
 
 You need a free EUMETSAT account. Then follow **[docs/GUIDE.md](docs/GUIDE.md)** step by step:
