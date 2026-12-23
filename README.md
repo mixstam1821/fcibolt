@@ -119,10 +119,10 @@ and free [EUMETSAT API keys](https://api.eumetsat.int/api-key/). The area is Gre
 git clone https://github.com/mixstam1821/fcibolt
 cd fcibolt
 scripts/setup.sh       # once: installs everything and downloads the model
-scripts/run_live.sh    # every time
+PORT=9799 scripts/run_live.sh    # every time
 ```
 
-Open http://localhost:8080/index.html. It updates about every 10 minutes until you press Ctrl-C.
+Open http://localhost:9799/index.html. It updates about every 10 minutes until you press Ctrl-C.
 Research use only, not an official warning.
 
 
