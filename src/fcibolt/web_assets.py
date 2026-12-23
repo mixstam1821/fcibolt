@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
 const map = L.map('map', {zoomSnap: 0.25});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 12, attribution: '© OpenStreetMap'}).addTo(map);
 let idx = null, overlay = null, warn = null, siteLayer = L.layerGroup().addTo(map), k = 0, timer = null, fitted = false;
-const fmt = s => s ? s.slice(11, 16) : '';
+const fmt = s => s ? s.slice(0, 10) + ' ' + s.slice(11, 16) : '';
 async function show(i) {
   if (!idx || !idx.frames.length) return;
   k = Math.max(0, Math.min(i, idx.frames.length - 1));
